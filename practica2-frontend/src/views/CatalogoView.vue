@@ -1,11 +1,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
+import { useCarritoStore } from '../stores/carrito' // Importamos el carrito
 
 const productos = ref([])
-const busqueda = ref('') // [cite: 175]
+const busqueda = ref('')
+const carrito = useCarritoStore() // Activamos el carrito
 
-// Filtrado reactivo en tiempo real con computed [cite: 174-180]
 const productosFiltrados = computed(() => {
   return productos.value.filter(p =>
     p.nombre.toLowerCase().includes(busqueda.value.toLowerCase())
@@ -31,7 +32,16 @@ onMounted(async () => {
       <div v-for="producto in productosFiltrados" :key="producto.id" style="border: 1px solid #ddd; padding: 15px; border-radius: 8px; width: 250px; background: white;">
         <h3 style="margin-top: 0;">{{ producto.nombre }}</h3>
         <p style="font-size: 1.2rem; font-weight: bold;">${{ producto.precio }}</p>
-        <router-link :to="`/catalogo/${producto.id}`" style="display: inline-block; margin-top: 10px; color: #007bff; text-decoration: none;">Ver detalles →</router-link>
+        <router-link :to="`/catalogo/${producto.id}`" style="display: block; margin-bottom: 15px; color: #007bff; text-decoration: none;">Ver detalles →</router-link>
+        
+        <button @click="carrito.agregar(producto)" style="width: 100%; padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+          <template v-if="carrito.cantidadDeProducto(producto.id) > 0">
+            En carrito ({{ carrito.cantidadDeProducto(producto.id) }})
+          </template>
+          <template v-else>
+            Agregar al carrito
+          </template>
+        </button>
       </div>
       
       <div v-if="productosFiltrados.length === 0" style="color: gray; font-style: italic;">

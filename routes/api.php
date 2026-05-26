@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\PedidoController; // <-- Aquí está la nueva importación
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -26,4 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/productos', [ProductoController::class, 'store']);
     Route::put('/productos/{producto}', [ProductoController::class, 'update']);
     Route::delete('/productos/{producto}', [ProductoController::class, 'destroy']);
+    
+    // Nueva ruta para guardar el pedido de la práctica 4 
+    Route::post('/pedidos', [PedidoController::class, 'store']);
 });

@@ -4,6 +4,8 @@ import { useAuthStore } from '../stores/auth' // Asegúrate de que la ruta sea c
 const routes = [
   { path: '/', component: () => import('../views/HomeView.vue') },
   { path: '/catalogo', component: () => import('../views/CatalogoView.vue') },
+  { path: '/carrito', name: 'carrito', component: () => import('../views/CartView.vue') }, // <-- Aquí se agregó la nueva ruta
+  { path: '/pedido-exitoso', component: () => import('../views/PedidoExitoso.vue') }, // <-- Aquí agregamos tu nueva ruta
   { 
     path: '/catalogo/:id', 
     component: () => import('../views/ProductoDetalle.vue'),
