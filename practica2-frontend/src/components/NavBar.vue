@@ -1,0 +1,28 @@
+<script setup>
+import { useAuthStore } from '../stores/auth'
+import { useRouter } from 'vue-router'
+
+const auth = useAuthStore()
+const router = useRouter()
+
+const handleLogout = async () => {
+  await auth.logout()
+  router.push('/login')
+}
+</script>
+
+<template>
+  <nav style="display: flex; justify-content: space-between; padding: 1rem; background: #333; color: white;">
+    <div>
+      <router-link to="/dashboard" style="color: white; margin-right: 15px; text-decoration: none; font-weight: bold;">Mi App</router-link>
+    </div>
+    <div v-if="auth.isAuthenticated">
+      <span style="margin-right: 15px;">👤 {{ auth.user?.name }}</span>
+      <button @click="handleLogout" style="background: #ff4d4d; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px;">Cerrar Sesión</button>
+    </div>
+    <div v-else>
+      <router-link to="/login" style="color: white; margin-right: 15px; text-decoration: none;">Iniciar Sesión</router-link>
+      <router-link to="/register" style="color: white; text-decoration: none;">Registrarse</router-link>
+    </div>
+  </nav>
+</template>
