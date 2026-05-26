@@ -51,9 +51,24 @@ const finalizarCompra = async () => {
 
     <div v-else>
       <div v-for="item in carrito.items" :key="item.id" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: white; margin-bottom: 10px; border-radius: 8px; border: 1px solid #eee; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-        <div style="flex: 2;">
-          <h4 style="margin: 0 0 5px 0;">{{ item.nombre }}</h4>
-          <p style="margin: 0; color: #666;">Precio unitario: ${{ item.precio }}</p>
+        
+        <div style="flex: 2; display: flex; align-items: center; gap: 15px;">
+          <div style="width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; border-radius: 4px; border: 1px solid #ddd; background: #f8f9fa; overflow: hidden; flex-shrink: 0;">
+            <img 
+              v-if="item.imagen_url"
+              :src="item.imagen_url" 
+              :alt="item.nombre" 
+              style="width: 100%; height: 100%; object-fit: cover;"
+              @error="e => { e.target.onerror = null; e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'block'; }" 
+            />
+            <span v-if="item.imagen_url" style="display: none; color: #999; font-size: 10px; text-align: center;">Error</span>
+            <span v-else style="color: #999; font-size: 10px; font-weight: bold; text-align: center;">Sin IMG</span>
+          </div>
+          
+          <div>
+            <h4 style="margin: 0 0 5px 0;">{{ item.nombre }}</h4>
+            <p style="margin: 0; color: #666;">Precio unitario: ${{ item.precio }}</p>
+          </div>
         </div>
         
         <div style="display: flex; align-items: center; gap: 10px; flex: 1; justify-content: center;">

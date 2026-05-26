@@ -4,8 +4,8 @@ import { useAuthStore } from '../stores/auth' // Asegúrate de que la ruta sea c
 const routes = [
   { path: '/', component: () => import('../views/HomeView.vue') },
   { path: '/catalogo', component: () => import('../views/CatalogoView.vue') },
-  { path: '/carrito', name: 'carrito', component: () => import('../views/CartView.vue') }, // <-- Aquí se agregó la nueva ruta
-  { path: '/pedido-exitoso', component: () => import('../views/PedidoExitoso.vue') }, // <-- Aquí agregamos tu nueva ruta
+  { path: '/carrito', name: 'carrito', component: () => import('../views/CartView.vue') }, 
+  { path: '/pedido-exitoso', component: () => import('../views/PedidoExitoso.vue') }, 
   { 
     path: '/catalogo/:id', 
     component: () => import('../views/ProductoDetalle.vue'),
@@ -19,7 +19,10 @@ const routes = [
     meta: { requiresAuth: true }, // Protege esta ruta y sus hijas
     children: [
       { path: '', component: () => import('../views/admin/Dashboard.vue') },
-      { path: 'productos', component: () => import('../views/admin/Productos.vue') }
+      { path: 'productos', component: () => import('../views/admin/Productos.vue') },
+      { path: 'nuevo', component: () => import('../views/admin/NuevoProducto.vue') },
+      // REVISA ESTA LÍNEA: Sin "/" al principio de 'productos/:id/editar'
+      { path: 'productos/:id/editar', component: () => import('../views/admin/EditarProducto.vue'), props: true }
     ]
   },
   { 
@@ -34,19 +37,27 @@ const router = createRouter({
   routes
 })
 
-// Guard global de navegación
-router.beforeEach(async (to) => {
+// Guard global de navegación actualizado con protección de roles
+router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore()
-
-  // Inicializar usuario si hay token guardado
+  
   if (auth.token && !auth.user) {
-    await auth.fetchUser() 
+    await auth.fetchUser()
   }
 
-  // Si la ruta requiere auth y no hay sesión, manda al login con redirección
-  if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return { path: '/login', query: { redirect: to.fullPath } }
+  // Si intentan entrar a cualquier ruta de /admin
+  if (to.path.startsWith('/admin')) {
+    if (!auth.isAuthenticated) {
+      return next({ path: '/login', query: { redirect: to.fullPath } })
+    }
+    // Si están logueados pero NO son admin, los botamos al catálogo o inicio
+    if (auth.user?.role !== 'admin') {
+      alert('Acceso denegado: Área exclusiva para administradores.')
+      return next('/')
+    }
   }
+
+  next() // Si todo está bien, permitimos que la navegación continúe
 })
 
 export default router

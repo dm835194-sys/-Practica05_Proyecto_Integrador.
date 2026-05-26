@@ -12,6 +12,7 @@ const auth = useAuthStore()
       <nav style="display: flex; flex-direction: column; gap: 10px;">
         <router-link to="/admin" style="color: white; text-decoration: none;">Dashboard</router-link>
         <router-link to="/admin/productos" style="color: white; text-decoration: none;">Gestión de Productos</router-link>
+        <router-link to="/admin/nuevo" style="color: #4CAF50; font-weight: bold; text-decoration: none;">+ Nuevo Producto</router-link>
       </nav>
     </aside>
 
