@@ -1,40 +1,49 @@
-// src/router/index.js
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '../stores/auth' // Asegúrate de que la ruta sea correcta
+
+const routes = [
+  { path: '/', component: () => import('../views/HomeView.vue') },
+  { path: '/catalogo', component: () => import('../views/CatalogoView.vue') },
+  { 
+    path: '/catalogo/:id', 
+    component: () => import('../views/ProductoDetalle.vue'),
+    props: true  // Pasa el :id como prop al componente
+  },
+  { path: '/login', name: 'login', component: () => import('../views/LoginView.vue') },
+  { path: '/register', name: 'register', component: () => import('../views/RegisterView.vue') },
+  {
+    path: '/admin',
+    component: () => import('../layouts/AdminLayout.vue'),
+    meta: { requiresAuth: true }, // Protege esta ruta y sus hijas
+    children: [
+      { path: '', component: () => import('../views/admin/Dashboard.vue') },
+      { path: 'productos', component: () => import('../views/admin/Productos.vue') }
+    ]
+  },
+  { 
+    path: '/:pathMatch(.*)*', 
+    name: 'NotFound',
+    component: () => import('../views/NotFound.vue') 
+  }
+]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      redirect: '/dashboard'
-    },
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('../views/LoginView.vue')
-    },
-    {
-      path: '/register',
-      name: 'register',
-      component: () => import('../views/RegisterView.vue')
-    },
-    {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: () => import('../views/DashboardView.vue'),
-      meta: { requiresAuth: true } // Requisito clave para proteger la ruta
-    }
-  ]
+  routes
 })
 
-// Guard de navegación actualizado
-router.beforeEach((to) => {
+// Guard global de navegación
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
 
-  // Verifica si la ruta requiere autenticación y no hay sesión
+  // Inicializar usuario si hay token guardado
+  if (auth.token && !auth.user) {
+    await auth.fetchUser() 
+  }
+
+  // Si la ruta requiere auth y no hay sesión, manda al login con redirección
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return { name: 'login' } // Redirige directamente con un return
+    return { path: '/login', query: { redirect: to.fullPath } }
   }
 })
 

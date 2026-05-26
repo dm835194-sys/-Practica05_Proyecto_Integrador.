@@ -14,7 +14,8 @@ const handleLogout = async () => {
 <template>
   <nav style="display: flex; justify-content: space-between; padding: 1rem; background: #333; color: white;">
     <div>
-      <router-link to="/dashboard" style="color: white; margin-right: 15px; text-decoration: none; font-weight: bold;">Mi App</router-link>
+      <router-link to="/" style="color: white; margin-right: 15px; text-decoration: none; font-weight: bold;">Inicio (Tienda)</router-link>
+      <router-link v-if="auth.isAuthenticated" to="/admin" style="color: #4CAF50; text-decoration: none; font-weight: bold;">Panel Admin</router-link>
     </div>
     <div v-if="auth.isAuthenticated">
       <span style="margin-right: 15px;">👤 {{ auth.user?.name }}</span>

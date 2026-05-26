@@ -35,6 +35,17 @@ export const useAuthStore = defineStore('auth', {
         this.user = null
         localStorage.removeItem('token')
       }
+    },
+    async fetchUser() {
+      try {
+        const response = await axios.get('http://localhost:8000/api/me')
+        this.user = response.data
+      } catch (error) {
+        // Si el token ya expiró o es inválido, limpiamos la sesión
+        this.token = null
+        this.user = null
+        localStorage.removeItem('token')
+      }
     }
   }
 })

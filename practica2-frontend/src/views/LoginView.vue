@@ -15,7 +15,7 @@ const handleLogin = async () => {
   cargando.value = true
   try {
     await auth.login(form.value)
-    router.push('/dashboard')
+    router.push('/admin') // <-- Aquí está el cambio de /dashboard a /admin
   } catch (error) {
     if (error.response?.status === 401) {
       errorMsg.value = error.response.data.message || 'Credenciales incorrectas.'

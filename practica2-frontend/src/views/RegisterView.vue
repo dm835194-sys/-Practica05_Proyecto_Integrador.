@@ -19,7 +19,7 @@ const handleRegister = async () => {
   cargando.value = true
   try {
     await auth.register(form.value)
-    router.push('/dashboard')
+    router.push('/admin') // <-- Aquí está el cambio
   } catch (error) {
     errorMsg.value = 'Hubo un error. Verifica que el correo no esté ya registrado.'
   } finally {
